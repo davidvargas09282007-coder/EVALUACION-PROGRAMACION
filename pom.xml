@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Datos del proyecto.
+        El empaquetado "war" genera un archivo .war que puede desplegarse
+        en cualquier servidor compatible con Jakarta EE 10 (Tomcat 10.1+, Jetty 12, etc.).
+    -->
+    <groupId>com.ejemplo</groupId>
+    <artifactId>triangulo-web</artifactId>
+    <version>1.0.0</version>
+    <packaging>war</packaging>
+
+    <name>Calculadora de triángulos</name>
+    <description>
+        Aplicación web educativa en Java, JSP y HTML que valida los lados
+        de un triángulo, lo clasifica y calcula su área con la fórmula de Herón.
+    </description>
+
+    <properties>
+        <!-- Codificación única para todo el proyecto (acentos y símbolos como √). -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- Java 17 es una versión LTS ampliamente disponible. -->
+        <maven.compiler.release>17</maven.compiler.release>
+
+        <!-- Versiones centralizadas para facilitar el mantenimiento. -->
+        <jetty.version>12.0.41</jetty.version>
+        <maven.war.plugin.version>3.5.1</maven.war.plugin.version>
+    </properties>
+
+    <dependencies>
+        <!--
+            API de Servlet en modo "provided": el servidor (Jetty/Tomcat) ya la incluye.
+            No se empaqueta dentro del WAR y así se evitan conflictos.
+        -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- Nombre del WAR resultante: target/triangulo-web.war -->
+        <finalName>triangulo-web</finalName>
+
+        <plugins>
+            <!-- Compila el código Java con la versión indicada en maven.compiler.release. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+
+            <!-- Empaqueta la aplicación web. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>${maven.war.plugin.version}</version>
+                <configuration>
+                    <!-- El proyecto usa configuración por anotaciones/JSP, no exige web.xml. -->
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                </configuration>
+            </plugin>
+
+            <!--
+                Servidor Jetty embebido para ejecutar la aplicación con un solo comando:
+                    mvnw.cmd jetty:run        (Windows)
+                    ./mvnw jetty:run          (Linux/macOS)
+                La dependencia adicional "apache-jsp" habilita el motor que compila los JSP.
+            -->
+            <plugin>
+                <groupId>org.eclipse.jetty.ee10</groupId>
+                <artifactId>jetty-ee10-maven-plugin</artifactId>
+                <version>${jetty.version}</version>
+                <configuration>
+                    <webApp>
+                        <!-- URL de la aplicación: http://localhost:8080/triangulo/ -->
+                        <contextPath>/triangulo</contextPath>
+                    </webApp>
+                    <httpConnector>
+                        <port>8080</port>
+                    </httpConnector>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.eclipse.jetty.ee10</groupId>
+                        <artifactId>jetty-ee10-apache-jsp</artifactId>
+                        <version>${jetty.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
